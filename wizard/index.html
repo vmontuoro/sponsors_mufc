@@ -143,6 +143,13 @@ main{flex:1;display:grid;grid-template-columns:minmax(0,1fr);position:relative}
 .why li,.incl li{padding-left:22px;position:relative}
 .why li::before,.incl li::before{content:"";position:absolute;left:0;top:.52em;width:9px;height:9px;border-radius:50%;background:var(--sky)}
 .incl{margin-top:16px}
+.places .ph{position:relative}
+.places .sold img{filter:grayscale(.8) brightness(.6)}
+.places .ph .sold-tag{position:absolute;left:50%;top:50%;translate:-50% -50%;rotate:-12deg;font-size:20px;padding:1px 10px;border-width:3px}
+.sold-tag{display:inline-block;font-family:var(--display,inherit);font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:#D92D3A;border:2px solid #D92D3A;border-radius:5px;padding:0 6px;font-size:13px;line-height:1.3;background:rgba(255,255,255,.92);rotate:-6deg}
+.incl li.sold{opacity:.75}.incl li.sold::before{background:#D92D3A}
+.incl li.sold s{text-decoration-color:#D92D3A;text-decoration-thickness:2px}
+
 .alt{margin-top:14px;background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:15px 18px}
 .alt .lbl{font-size:13.5px;color:var(--muted);font-weight:600}
 .alt .row{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:4px 12px;margin-top:3px}
@@ -199,7 +206,7 @@ const IMG = {"crest": "data:image/webp;base64,UklGRh5RAABXRUJQVlA4WAoAAAAQAAAAKw
 const PACKS = {
   plat:{no:1,tier:'Platinum',name:'Playing kit',price:'$10K–$40K + GST',
     note:"Per placement, on our men's or women's program. Price depends on how many teams wear it.",
-    incl:['Jersey front centre, $40K + GST','Jersey top or bottom back, $20K + GST','Sleeve, $15K + GST','Shorts, $10K + GST','All Abilities jersey front, $5K + GST'],
+    incl:['All Abilities jersey front, $5K + GST','MiniRoos shorts, ask us for pricing',{sold:'Jersey front centre'},{sold:'Jersey top or bottom back'},{sold:'Sleeve'},{sold:'Senior shorts'}],
     grad:'linear-gradient(120deg,#E9EEF5,#C3CEDC)'},
   gold:{no:2,tier:'Gold',name:'Training & staff wear',price:'$5K–$15K + GST',
     note:'Per placement, worn right across the club all season.',
@@ -300,7 +307,7 @@ const CARDS = [
    nums:[[8379,'','followers on Instagram and Facebook'],[467,'K','views in the last 28 days'],[5000,'+','members on the club app']],
    body:'The #1 football club in Victoria on Team App, and #1 worldwide last month.'},
   {type:'places', eyebrow:'Your brand', title:'Where your logo goes', places:[
-    ['front','Jersey front'],['back','Jersey back'],['sleeve','Sleeve'],['shorts','Shorts'],
+    ['front','Jersey front',1],['back','Jersey back',1],['sleeve','Sleeve',1],['shorts','MiniRoos shorts'],
     ['jacket','Training jacket'],['coach','Coach wear'],['banners','Pitch banners'],['bag','Kit bags']],
    body:'Worn in 1,284 matches a season, and in every photo and post that follows.'}
 ];
@@ -374,7 +381,7 @@ function screenHTML(n){
     const nums = c.nums ? `<div class="bignums">${c.nums.map(x=>
       `<div><b data-to="${x[0]}" data-suffix="${/^[A-Za-z+]/.test(x[1])&&x[1].length<3?x[1]:''}" data-prefix="${x[1].trim().length>2?x[1]:''}">0</b><span>${esc(x[2])}</span></div>`).join('')}</div>` : '';
     const pic = c.img ? `<div class="pic" style="background-image:url('${IMG[c.img]}')"></div>` : '';
-    const places = c.places ? `<div class="places">${c.places.map(p=>`<figure><img src="${IMG[p[0]]}" alt="${esc(p[1])}" loading="lazy"><figcaption>${esc(p[1])}</figcaption></figure>`).join('')}</div>` : '';
+    const places = c.places ? `<div class="places">${c.places.map(p=>`<figure${p[2]?' class="sold"':''}><div class="ph"><img src="${IMG[p[0]]}" alt="${esc(p[1])}${p[2]?' (sold)':''}" loading="lazy">${p[2]?'<span class="sold-tag" aria-hidden="true">Sold</span>':''}</div><figcaption>${esc(p[1])}</figcaption></figure>`).join('')}</div>` : '';
     return `<section class="screen card"><div class="inner${c.type==='numbers'?' numcard':''}">
       ${pic}
       <div class="body" style="${c.img ? '' : 'margin-top:22px'}">
@@ -397,7 +404,7 @@ function screenHTML(n){
         <div class="price">${esc(p.price).replace(" + GST","")}<span class="gstbig">+ GST</span></div>
         <p class="note">${esc(p.note)}</p>
         <div class="why"><b>Why this one</b><ul>${r.why.map(w=>`<li>${esc(w)}</li>`).join('')}</ul></div>
-        <ul class="incl">${p.incl.map(i=>`<li>${esc(i)}</li>`).join('')}</ul>
+        <ul class="incl">${p.incl.map(i=>i.sold?`<li class="sold"><s>${esc(i.sold)}</s> <span class="sold-tag">Sold</span></li>`:`<li>${esc(i)}</li>`).join('')}</ul>
       </div>
     </div>
     <div class="alt">
