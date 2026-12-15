@@ -310,6 +310,13 @@ footer{padding:40px 0 110px;color:var(--muted);font-size:14px;text-align:center}
   section{padding-top:64px}
   .cta{padding:32px 22px}
 }
+/* squad photos: men and women in two side-by-side columns */
+.squad{display:grid;grid-template-columns:1fr 1fr;gap:28px;margin-top:32px;align-items:start}
+.squad-col h3{font-size:clamp(26px,3.4vw,36px);margin:0 0 14px;padding-bottom:10px;border-bottom:4px solid var(--sky)}
+.squad-col h3 small{font-family:inherit;font-size:.5em;font-weight:600;color:var(--muted);margin-left:8px;letter-spacing:0}
+.squad-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.squad-grid img{display:block;width:100%;height:auto;aspect-ratio:4/5;object-fit:cover;background:#fff;border-radius:14px;border:1px solid var(--line)}
+@media (max-width:860px){.squad{gap:14px}.squad-grid{grid-template-columns:1fr}.squad-col h3{font-size:24px}.squad-col h3 small{display:block;margin:6px 0 0;font-size:14px}}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 /* touch screens have no hover, so cards arrive on scroll instead */
 @media (hover:none){
@@ -403,6 +410,14 @@ a.sp:hover{transform:translateY(-2px)}
       </div>
     </div>
   </div>
+  <section class="wrap" id="squad">
+    <h2>Meet the squad</h2>
+    <p class="lede">Our senior men and women for 2027. Pick the player your business would like to back.</p>
+    <div class="squad">
+      <div class="squad-col"><h3>Senior Men<small>17 players</small></h3><div class="squad-grid"><img src="img/squad/m02.jpg" alt="Manningham United senior men's player" width="480" height="600" loading="lazy" decoding="async"><img src="img/squad/m06.jpg" alt="Manningham United senior men's player" width="480" height="600" loading="lazy" decoding="async"><img src="img/squad/m10.jpg" alt="Manningham United senior men's player" width="480" height="600" loading="lazy" decoding="async"><img src="img/squad/m14.jpg" alt="Manningham United senior men's player" width="480" height="600" loading="lazy" decoding="async"><img src="img/squad/m18.jpg" alt="Manningham United senior men's player" width="480" height="600" loading="lazy" decoding="async"><img src="img/squad/m22.jpg" alt="Manningham United senior men's player" width="480" height="600" loading="lazy" decoding="async"><img src="img/squad/m26.jpg" alt="Manningham United senior men's player" width="480" height="600" loading="lazy" decoding="async"><img src="img/squad/m30.jpg" alt="Manningham United senior men's player" width="480" height="600" loading="lazy" decoding="async"><img src="img/squad/m34.jpg" alt="Manningham United senior men's player" width="480" height="600" loading="lazy" decoding="async"><img src="img/squad/m38.jpg" alt="Manningham United senior men's player" width="480" height="600" loading="lazy" decoding="async"><img src="img/squad/m42.jpg" alt="Manningham United senior men's player" width="480" height="600" loading="lazy" decoding="async"><img src="img/squad/m46.jpg" alt="Manningham United senior men's player" width="480" height="600" loading="lazy" decoding="async"><img src="img/squad/m52.jpg" alt="Manningham United senior men's player" width="480" height="600" loading="lazy" decoding="async"><img src="img/squad/m56.jpg" alt="Manningham United senior men's player" width="480" height="600" loading="lazy" decoding="async"><img src="img/squad/m60.jpg" alt="Manningham United senior men's player" width="480" height="600" loading="lazy" decoding="async"><img src="img/squad/m64.jpg" alt="Manningham United senior men's player" width="480" height="600" loading="lazy" decoding="async"><img src="img/squad/m68.jpg" alt="Manningham United senior men's player" width="480" height="600" loading="lazy" decoding="async"></div></div>
+      <div class="squad-col"><h3>Senior Women<small>13 players</small></h3><div class="squad-grid"><img src="img/squad/w03.jpg" alt="Manningham United senior women's player" width="480" height="600" loading="lazy" decoding="async"><img src="img/squad/w07.jpg" alt="Manningham United senior women's player" width="480" height="600" loading="lazy" decoding="async"><img src="img/squad/w11.jpg" alt="Manningham United senior women's player" width="480" height="600" loading="lazy" decoding="async"><img src="img/squad/w15.jpg" alt="Manningham United senior women's player" width="480" height="600" loading="lazy" decoding="async"><img src="img/squad/w19.jpg" alt="Manningham United senior women's player" width="480" height="600" loading="lazy" decoding="async"><img src="img/squad/w23.jpg" alt="Manningham United senior women's player" width="480" height="600" loading="lazy" decoding="async"><img src="img/squad/w27.jpg" alt="Manningham United senior women's player" width="480" height="600" loading="lazy" decoding="async"><img src="img/squad/w31.jpg" alt="Manningham United senior women's player" width="480" height="600" loading="lazy" decoding="async"><img src="img/squad/w35.jpg" alt="Manningham United senior women's player" width="480" height="600" loading="lazy" decoding="async"><img src="img/squad/w39.jpg" alt="Manningham United senior women's player" width="480" height="600" loading="lazy" decoding="async"><img src="img/squad/w43.jpg" alt="Manningham United senior women's player" width="480" height="600" loading="lazy" decoding="async"><img src="img/squad/w48.jpg" alt="Manningham United senior women's player" width="480" height="600" loading="lazy" decoding="async"><img src="img/squad/w52.jpg" alt="Manningham United senior women's player" width="480" height="600" loading="lazy" decoding="async"></div></div>
+    </div>
+  </section>
 </main>
 
 <footer class="wrap">Manningham United FC · Est. 1999 · PO Box 974 Templestowe VIC 3106 · ABN 66 918 551 985<br>#UnitedThroughFootball</footer>
