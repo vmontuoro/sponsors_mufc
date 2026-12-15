@@ -317,14 +317,15 @@ footer{padding:40px 0 110px;color:var(--muted);font-size:14px;text-align:center}
 .squad-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
 .squad-grid .sq-photo{display:block;width:100%;height:auto;aspect-ratio:4/5;object-fit:cover;background:#fff}
 .sq-frame{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#fff}
-.sq-strip{height:84px;box-sizing:border-box;border-top:3px solid var(--sky);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:8px 10px;text-align:center}
-.sq-eyebrow{font-size:10px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
-.sq-logos{display:flex;align-items:center;justify-content:center;gap:8px;max-width:100%}
-.sq-logos img{display:block;max-height:38px;max-width:100%;min-width:0;width:auto;object-fit:contain}
-.sq-logos img.dark{background:#292c31;padding:4px 8px;border-radius:6px}
-.sq-logos b{font-family:var(--display);font-weight:800;font-size:17px;line-height:1.1;color:var(--navy)}
-.sq-logos img+img{max-width:46%}.sq-logos:has(img+img) img{max-width:46%}
-.sq-strip.open{border-top:3px solid var(--line);background:linear-gradient(180deg,#fff,#f6f9fd)}
+.sq-strip{height:84px;box-sizing:border-box;border-top:3px solid var(--sky);display:flex;align-items:stretch}
+.sq-eyebrow{writing-mode:vertical-rl;transform:rotate(180deg);background:var(--navy);color:#fff;font-size:8.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;text-align:center;padding:0 4px;line-height:1.15;flex:none}
+.sq-logos{flex:1;min-width:0;display:flex;align-items:center;justify-content:center;gap:8px;padding:8px 10px}
+.sq-logos img{display:block;max-height:64px;max-width:100%;min-width:0;width:auto;object-fit:contain}
+.sq-logos img.dark{background:#292c31;padding:5px 8px;border-radius:6px;max-height:60px}
+.sq-logos b{font-family:var(--display);font-weight:800;font-size:17px;line-height:1.1;color:var(--navy);text-align:center}
+.sq-logos:has(img+img) img{max-width:46%}
+.sq-strip.open{border-top-color:var(--line);background:linear-gradient(180deg,#fff,#f6f9fd)}
+.sq-strip.open .sq-eyebrow{background:var(--sky-soft,#d8eefb);color:var(--navy)}
 .sq-strip.open a{font-size:13px;font-weight:600;color:var(--navy);text-decoration:none;border-bottom:1px solid var(--sky);padding-bottom:1px}
 .sq-strip.open a:hover{color:var(--royal)}
 .squad-card{margin:0}
@@ -494,7 +495,11 @@ a.sp:hover{transform:translateY(-2px)}
   const logosP=fetch(URL_.replace('publicSite/squad','publicLogos')+'?pageSize=100',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(L=>
     (L&&L.documents||[]).map(dc=>Object.fromEntries(Object.entries(dc.fields||{}).map(([k,v])=>[k,'booleanValue' in v?v.booleanValue:val(v)])))
       .filter(g=>g.name&&/^data:image\/(webp|png);base64,[A-Za-z0-9+\/=]+$/.test(g.data||'')).map(g=>({...g,k:key(g.name)}))).catch(()=>[]);
-  const logoFor=(logos,name)=>{const k=key(name);return k&&logos.find(g=>g.k===k||g.k.startsWith(k)||k.startsWith(g.k));};
+  const near=(a,b)=>a&&b&&(a===b||a.startsWith(b)||b.startsWith(a));
+  // Uploaded logo first; otherwise the logo already on this sponsor's tile in Already on board
+  const logoFor=(logos,name)=>{const k=key(name);if(!k)return null;const g=logos.find(x=>near(x.k,k));if(g)return g;
+    const t=[...document.querySelectorAll('#sponsors .sp')].find(x=>x.querySelector('img')&&near(key((x.querySelector('span')||x).textContent),k));
+    if(!t)return null;const bg=(t.style.background||'').replace(/\s/g,'');return {data:t.querySelector('img').src,dark:!!bg&&!/^(#fff|#ffffff|white|rgb\(255,255,255\))$/i.test(bg)};};
   // "Sponsored by" strip under each player photo; open players get a quiet invitation
   function paintSquad(logos){
     document.querySelectorAll('#squad .squad-card').forEach(fig=>{
@@ -503,11 +508,11 @@ a.sp:hover{transform:translateY(-2px)}
       frame.querySelector('.sq-strip')?.remove();
       const sponsor=(fig.dataset.sponsor||'TBC').trim(), open=!sponsor||/^tbc$/i.test(sponsor);
       const strip=el('div',open?'sq-strip open':'sq-strip');
-      if(open){strip.append(el('span','sq-eyebrow','Partnership available'));const a=el('a',null,'Partner this player');a.href='#contact';strip.append(a);}
+      if(open){strip.append(el('span','sq-eyebrow','Available'));const box=el('div','sq-logos'),a=el('a',null,'Partner this player');a.href='#contact';box.append(a);strip.append(box);}
       else{
         strip.append(el('span','sq-eyebrow','Sponsored by'));
         const row=el('div','sq-logos');
-        sponsor.split(/\s+&\s+/).forEach(n=>{const g=logoFor(logos,n);if(g){const i=el('img',g.dark?'dark':null);i.src=g.data;i.alt=n;row.append(i);}else row.append(el('b',null,n));});
+        sponsor.split(/\s+&\s+/).forEach(n=>{const g=logoFor(logos,n);if(g){const i=el('img',g.dark?'dark':null);i.src=g.data;i.alt=n;i.onerror=()=>i.replaceWith(el('b',null,n));row.append(i);}else row.append(el('b',null,n));});
         strip.append(row);
       }
       frame.append(strip);
