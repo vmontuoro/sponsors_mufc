@@ -523,6 +523,19 @@ a.sp:hover{transform:translateY(-2px)}
         soc.forEach(s=>{const a=el('a','sp-'+s);a.href=https(L[s]);a.target='_blank';a.rel='noopener';a.setAttribute('aria-label',n.trim()+' on '+(s==='instagram'?'Instagram':'Facebook'));a.innerHTML=ICON[s];row.append(a);});
         wrap.append(t,row); return wrap;
       }));
+      // Logos uploaded in the admin site replace the tile picture
+      fetch(URL_.replace('publicSite/squad','publicLogos')+'?pageSize=100',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(L=>{
+        (L&&L.documents||[]).forEach(dc=>{
+          const g=Object.fromEntries(Object.entries(dc.fields||{}).map(([k,v])=>[k,'booleanValue' in v?v.booleanValue:val(v)]));
+          if(!g.name||!/^data:image\/(webp|png);base64,[A-Za-z0-9+\/=]+$/.test(g.data||'')) return;
+          const k=key(g.name);
+          const t=[...box.querySelectorAll('.sp')].find(x=>{const n=key((x.querySelector('span')||x).textContent);return n&&(n===k||n.startsWith(k)||k.startsWith(n));});
+          if(!t) return;
+          t.querySelectorAll('img').forEach(i=>i.remove());
+          const img=el('img'); img.src=g.data; img.alt=g.name; t.prepend(img); t.classList.add('ok');
+          t.style.background=g.dark?'#292c31':'#fff'; t.style.borderColor=g.dark?'#292c31':'';
+        });
+      }).catch(()=>{});
     }
   }).catch(()=>{});
 })();
