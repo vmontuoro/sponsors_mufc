@@ -469,6 +469,48 @@ a.sp:hover{transform:translateY(-2px)}
   requestAnimationFrame(()=>els.forEach(el=>{ if(el.getBoundingClientRect().top < innerHeight) el.classList.add('in'); }));
 })();
 
+
+// Live squad + "Already on board" from the admin site (Sponsor Leads, Publish to website).
+// The admin publishes one public Firestore document. If it can't be read, or nothing has
+// been published yet, the page keeps the list built into this file.
+(function(){
+  const URL_='https://firestore.googleapis.com/v1/projects/mubfc-club-platform/databases/(default)/documents/publicSite/squad';
+  const val=v=>!v?null:'stringValue' in v?v.stringValue:'integerValue' in v?String(v.integerValue):'arrayValue' in v?(v.arrayValue.values||[]).map(val):'mapValue' in v?Object.fromEntries(Object.entries(v.mapValue.fields||{}).map(([k,x])=>[k,val(x)])):null;
+  const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e;};
+  const key=s=>String(s||'').toLowerCase().replace(/&/g,'and').replace(/\b(pty|ltd|limited|inc|the)\b/g,'').replace(/[^a-z0-9]/g,'');
+  fetch(URL_,{cache:'no-store'}).then(r=>r.ok?r.json():null).then(d=>{
+    if(!d||!d.fields) return;
+    const f=Object.fromEntries(Object.entries(d.fields).map(([k,v])=>[k,val(v)]));
+    // Meet the squad
+    const cols=document.querySelectorAll('#squad .squad-col');
+    [['men',"men's"],['women',"women's"]].forEach(([team,word],i)=>{
+      const list=(f[team]||[]).filter(p=>p&&/^[mw][0-9]{2,3}$/.test(p.photo||''));
+      const col=cols[i]; if(!col||!list.length) return;
+      const grid=col.querySelector('.squad-grid'), small=col.querySelector('h3 small');
+      if(small) small.textContent=list.length+(list.length>1?' players':' player');
+      grid.replaceChildren(...list.map(p=>{
+        const fig=el('figure','squad-card'), img=el('img'), cap=el('figcaption');
+        img.src='img/squad/'+p.photo+'.jpg'; img.alt="Manningham United senior "+word+" player"+(p.name&&!/^TBC/i.test(p.name)?' '+p.name:'');
+        img.width=480; img.height=600; img.loading='lazy'; img.decoding='async';
+        const sp=el('span','sq-sponsor','Sponsor: '); sp.append(el('em',null,p.sponsor||'TBC'));
+        cap.append(el('b','sq-name',(p.number?'#'+p.number+' ':'')+(p.name||'TBC'))); cap.append(sp);
+        fig.append(img,cap); return fig;
+      }));
+    });
+    // Already on board: reuse the logo tile we already have for a name, otherwise a name tile
+    const names=(f.onBoard||[]).filter(n=>typeof n==='string'&&n.trim());
+    const box=document.querySelector('#sponsors .sponsors');
+    if(box&&names.length){
+      const tiles=[...box.children].map(t=>({t,k:key((t.querySelector('span')||t).textContent)}));
+      const used=new Set();
+      box.replaceChildren(...names.map(n=>{
+        const k=key(n), hit=tiles.find(x=>!used.has(x.t)&&x.k&&k&&(k===x.k||k.startsWith(x.k)||x.k.startsWith(k)));
+        if(hit){used.add(hit.t);return hit.t;}
+        const t=el('div','sp'); t.append(el('span',null,n.trim())); return t;
+      }));
+    }
+  }).catch(()=>{});
+})();
 </script>
 </body>
 </html>
